@@ -1,0 +1,100 @@
+# Device registry for the smart home.
+# The simulator reads this file to know which devices exist and how they behave.
+# Real devices added later must use the same device_id, room and metric names.
+#
+# status:
+#   active   - real device exists in the house (simulated until Phase 4)
+#   planned  - device does not exist yet, simulated only
+
+home:
+  name: my_home
+  timezone: Asia/Ho_Chi_Minh
+
+floors:
+  - id: downstairs
+  - id: upstairs
+
+rooms:
+  - id: living_room
+    floor: downstairs
+  - id: kitchen
+    floor: downstairs
+  - id: bathroom
+    floor: downstairs
+  - id: upstairs_room
+    floor: upstairs
+
+devices:
+  # ---------- Lights ----------
+  - device_id: light_living_room
+    type: light
+    room: living_room
+    status: active
+    rated_power_w: 9
+    metrics: [state, power]
+    simulation:
+      typical_on_hours: ["18:00-23:00"]
+
+  - device_id: light_kitchen
+    type: light
+    room: kitchen
+    status: active
+    rated_power_w: 9
+    metrics: [state, power]
+    simulation:
+      typical_on_hours: ["05:30-07:00", "17:30-20:00"]
+
+  - device_id: light_bathroom
+    type: light
+    room: bathroom
+    status: active
+    rated_power_w: 6
+    metrics: [state, power]
+    simulation:
+      typical_on_hours: ["06:00-06:30", "21:00-22:00"]
+      random_short_uses_per_day: 6
+
+  # ---------- Fans ----------
+  - device_id: fan_downstairs
+    type: fan
+    room: living_room
+    status: active
+    rated_power_w: 45
+    speed_levels: 3
+    metrics: [state, speed, power]
+    simulation:
+      typical_on_hours: ["11:00-14:00", "18:00-22:00"]
+
+  - device_id: fan_upstairs
+    type: fan
+    room: upstairs_room
+    status: active
+    rated_power_w: 45
+    speed_levels: 3
+    metrics: [state, speed, power]
+    simulation:
+      typical_on_hours: ["21:00-06:00"]
+
+  # ---------- Environment sensors (planned) ----------
+  # Not installed yet. Simulated so the pipeline can relate fan usage to temperature.
+  - device_id: env_downstairs
+    type: env_sensor
+    room: living_room
+    status: planned
+    metrics: [temperature, humidity]
+
+  - device_id: env_upstairs
+    type: env_sensor
+    room: upstairs_room
+    status: planned
+    metrics: [temperature, humidity]
+
+# How often each metric is published.
+# State-like metrics are published on change plus a periodic heartbeat,
+# so the pipeline can tell "no change" apart from "device offline".
+publishing:
+  state:       { mode: on_change, heartbeat_seconds: 300 }
+  speed:       { mode: on_change, heartbeat_seconds: 300 }
+  power:       { mode: periodic,  interval_seconds: 30 }
+  temperature: { mode: periodic,  interval_seconds: 60 }
+  humidity:    { mode: periodic,  interval_seconds: 60 }

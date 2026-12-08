@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sensor_reading.v1.json",
+  "title": "SensorReading",
+  "description": "One reading or state report from one metric of one device. Version 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_id",
+    "device_id",
+    "device_type",
+    "room",
+    "metric",
+    "value",
+    "event_time",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "message_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique per message. Used for deduplication."
+    },
+    "device_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "device_type": {
+      "enum": ["light", "fan", "env_sensor"]
+    },
+    "room": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "metric": {
+      "enum": ["state", "speed", "power", "temperature", "humidity"]
+    },
+    "value": {
+      "type": ["string", "number"],
+      "description": "Type depends on metric. See rules below."
+    },
+    "unit": {
+      "type": ["string", "null"],
+      "enum": ["W", "celsius", "percent", null]
+    },
+    "event_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the reading happened on the device, in UTC (ISO 8601, ending with Z). Used for windowing."
+    },
+    "source": {
+      "enum": ["simulator", "device"],
+      "description": "Lets the pipeline separate simulated data from real devices."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "metric": { "const": "state" } } },
+      "then": { "properties": { "value": { "enum": ["on", "off"] }, "unit": { "const": null } } }
+    },
+    {
+      "if": { "properties": { "metric": { "const": "speed" } } },
+      "then": { "properties": { "value": { "type": "integer", "minimum": 0, "maximum": 3 }, "unit": { "const": null } } }
+    },
+    {
+      "if": { "properties": { "metric": { "const": "power" } } },
+      "then": { "properties": { "value": { "type": "number", "minimum": 0 }, "unit": { "const": "W" } } }
+    },
+    {
+      "if": { "properties": { "metric": { "const": "temperature" } } },
+      "then": { "properties": { "value": { "type": "number", "minimum": -10, "maximum": 60 }, "unit": { "const": "celsius" } } }
+    },
+    {
+      "if": { "properties": { "metric": { "const": "humidity" } } },
+      "then": { "properties": { "value": { "type": "number", "minimum": 0, "maximum": 100 }, "unit": { "const": "percent" } } }
+    }
+  ]
+}
