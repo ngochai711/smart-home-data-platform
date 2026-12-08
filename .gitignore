@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ============================================================
+# Smart Home Data Platform – project specific
+# ============================================================
+
+# Secrets and certificates
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets.yaml          # Home Assistant secrets (Phase 4)
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Local data – never commit (may contain real home data from Phase 4)
+data/
+*.parquet
+*.csv.gz
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
