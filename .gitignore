@@ -232,7 +232,8 @@ __marimo__/
 *.pem
 *.key
 *.crt
-secrets.yaml          # Home Assistant secrets (Phase 4)
+# Home Assistant secrets (Phase 4)
+secrets.yaml          
 
 # Spark
 spark-warehouse/
